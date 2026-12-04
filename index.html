@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تحميل فيديو Pinterest</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101114;
+  color: white;
+}
+
+.container {
+  max-width: 500px;
+  margin: 70px auto;
+  padding: 25px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 30px;
+}
+
+p {
+  text-align: center;
+  color: #aaa;
+  line-height: 1.8;
+}
+
+input {
+  width: 100%;
+  padding: 17px;
+  margin-top: 25px;
+  border: 1px solid #444;
+  border-radius: 12px;
+  background: #202126;
+  color: white;
+  font-size: 16px;
+  direction: ltr;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #e60023;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.note {
+  margin-top: 30px;
+  padding: 15px;
+  background: #202126;
+  border-radius: 12px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>تحميل فيديو Pinterest</h1>
+
+<p>
+حمّل فيديوهات Pinterest بسهولة
+<br>
+الصق رابط المنشور في الأسفل
+</p>
+
+<input
+  id="pin"
+  type="url"
+  placeholder="https://www.pinterest.com/pin/..."
+>
+
+<button onclick="downloadPin()">
+تحميل الفيديو
+</button>
+
+<div class="note">
+  ملاحظة: هذه واجهة الموقع. يلزم ربطها بخدمة
+  معالجة لتنزيل الفيديوهات فعليًا.
+</div>
+
+</div>
+
+<script>
+function downloadPin() {
+  const link = document.getElementById("pin").value.trim();
+
+  if (!link) {
+    alert("الصق رابط Pinterest أولاً");
+    return;
+  }
+
+  if (!link.includes("pinterest.com") &&
+      !link.includes("pin.it")) {
+    alert("الرابط غير صحيح");
+    return;
+  }
+
+  alert("تم استلام الرابط. يلزم ربط خدمة التنزيل لتفعيل التحميل.");
+}
+</script>
+
+</body>
+</html>
