@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحميل فيديو Pinterest</title>
+<style>
+body{font-family:system-ui,Arial;background:#f4f6f9;margin:0;min-height:100vh;display:grid;place-items:center;color:#20232a}
+.card{background:white;width:min(92%,520px);padding:28px;box-sizing:border-box;border-radius:22px;box-shadow:0 12px 40px #0001}
+h1{margin-top:0;color:#bd081c;font-size:28px}
+p{line-height:1.7;color:#555}
+input,button{width:100%;box-sizing:border-box;padding:15px;border-radius:12px;font-size:16px;margin-top:12px}
+input{border:1px solid #d5d8df}
+button{border:0;background:#bd081c;color:white;font-weight:700}
+button:disabled{opacity:.6}
+#status{min-height:24px;margin-top:15px}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>تحميل فيديو Pinterest</h1>
+<p>انسخ رابط الفيديو من Pinterest والصقه هنا لتحميله.</p>
+<form id="form">
+<input id="url" type="url" placeholder="https://www.pinterest.com/pin/..." required>
+<button id="btn">تحميل الفيديو</button>
+</form>
+<div id="status" role="status"></div>
+</main>
+<script>
+const form=document.getElementById('form'),url=document.getElementById('url'),btn=document.getElementById('btn'),status=document.getElementById('status');
+form.addEventListener('submit',async e=>{
+e.preventDefault();btn.disabled=true;status.textContent='جاري تجهيز الفيديو...';
+try{
+const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url.value.trim()})});
+if(!r.ok){let d={};try{d=await r.json()}catch{}throw new Error(d.error||'فشل التحميل');}
+const blob=await r.blob(),a=document.createElement('a'),obj=URL.createObjectURL(blob);
+a.href=obj;a.download='pinterest-video.mp4';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(obj);
+status.textContent='تم تجهيز الفيديو.';
+}catch(err){status.textContent=err.message;}
+finally{btn.disabled=false;}
+});
+</script>
+</body>
+</html>
