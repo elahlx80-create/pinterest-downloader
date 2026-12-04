@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const app = express();
 app.use(express.json({ limit: '20kb' }));
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, 'public')));
 
 function validPinterestUrl(value) {
   try {
