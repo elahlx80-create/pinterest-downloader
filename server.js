@@ -25,7 +25,12 @@ app.post('/api/download', async (req, res) => {
   child.stderr.on('data', d => stderr += d.toString());
   child.on('error', () => { fs.rmSync(dir,{recursive:true,force:true}); if (!res.headersSent) res.status(500).json({error:'تعذر تشغيل أداة التحميل على السيرفر.'}); });
   child.on('close', code => {
-    if (code !== 0) { fs.rmSync(dir,{recursive:true,force:true}); return res.status(422).json({error:'ما قدرناش نحمّل الفيديو. تأكد إن الرابط عام ويشتغل.'}); }
+    if (code !== 0) {
+  console.error('YT-DLP ERROR:', stderr);
+  console.error('YT-DLP OUTPUT:', stdout);
+  fs.rmSync(dir,{recursive:true,force:true});
+  return res.status(422).json({error:'فشل التحميل. راجع سجل السيرفر لمعرفة السبب.'});
+}
     const file = stdout.trim().split('\n').filter(Boolean).pop();
     if (!file || !fs.existsSync(file)) { fs.rmSync(dir,{recursive:true,force:true}); return res.status(422).json({error:'لم يتم العثور على ملف الفيديو.'}); }
     res.download(file, 'pinterest-video.mp4', err => fs.rmSync(dir,{recursive:true,force:true}));
