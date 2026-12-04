@@ -1,44 +1,174 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تحميل فيديو Pinterest</title>
-<style>
-body{font-family:system-ui,Arial;background:#f4f6f9;margin:0;min-height:100vh;display:grid;place-items:center;color:#20232a}
-.card{background:white;width:min(92%,520px);padding:28px;box-sizing:border-box;border-radius:22px;box-shadow:0 12px 40px #0001}
-h1{margin-top:0;color:#bd081c;font-size:28px}
-p{line-height:1.7;color:#555}
-input,button{width:100%;box-sizing:border-box;padding:15px;border-radius:12px;font-size:16px;margin-top:12px}
-input{border:1px solid #d5d8df}
-button{border:0;background:#bd081c;color:white;font-weight:700}
-button:disabled{opacity:.6}
-#status{min-height:24px;margin-top:15px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#bd081c">
+  <title>تحميل فيديو Pinterest</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f5f5f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: white;
+      padding: 30px 22px;
+      border-radius: 22px;
+      box-shadow: 0 8px 35px #00000012;
+      text-align: center;
+    }
+    .logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: #bd081c;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      font-weight: bold;
+      margin: 0 auto 18px;
+    }
+    h1 { font-size: 23px; margin: 0 0 12px; }
+    p { color: #666; line-height: 1.8; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 16px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 15px;
+      direction: ltr;
+      text-align: left;
+      margin: 15px 0 12px;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 16px;
+      background: #bd081c;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; }
+    #status { margin-top: 18px; font-size: 14px; }
+    #result { display: none; margin-top: 18px; }
+    video { width: 100%; border-radius: 12px; background: #000; }
+    #openVideo {
+      display: block;
+      margin-top: 14px;
+      padding: 14px;
+      background: #171717;
+      color: white;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .note { font-size: 12px; color: #888; margin-top: 22px; }
+  </style>
 </head>
 <body>
-<main class="card">
-<h1>تحميل فيديو Pinterest</h1>
-<p>انسخ رابط الفيديو من Pinterest والصقه هنا لتحميله.</p>
-<form id="form">
-<input id="url" type="url" placeholder="https://www.pinterest.com/pin/..." required>
-<button id="btn">تحميل الفيديو</button>
-</form>
-<div id="status" role="status"></div>
-</main>
-<script>
-const form=document.getElementById('form'),url=document.getElementById('url'),btn=document.getElementById('btn'),status=document.getElementById('status');
-form.addEventListener('submit',async e=>{
-e.preventDefault();btn.disabled=true;status.textContent='جاري تجهيز الفيديو...';
-try{
-const r=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url.value.trim()})});
-if(!r.ok){let d={};try{d=await r.json()}catch{}throw new Error(d.error||'فشل التحميل');}
-const blob=await r.blob(),a=document.createElement('a'),obj=URL.createObjectURL(blob);
-a.href=obj;a.download='pinterest-video.mp4';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(obj);
-status.textContent='تم تجهيز الفيديو.';
-}catch(err){status.textContent=err.message;}
-finally{btn.disabled=false;}
-});
-</script>
+  <main class="card">
+    <div class="logo">P</div>
+    <h1>تحميل فيديو Pinterest</h1>
+    <p>انسخ رابط الفيديو من Pinterest والصقه هنا لتحميله.</p>
+
+    <form id="form">
+      <input
+        id="url"
+        type="url"
+        placeholder="https://www.pinterest.com/..."
+        required
+      >
+      <button id="submit" type="submit">تحميل الفيديو</button>
+    </form>
+
+    <div id="status" role="status"></div>
+
+    <div id="result">
+      <video id="preview" controls playsinline></video>
+      <a id="openVideo" href="#" target="_blank" rel="noopener">
+        فتح الفيديو وحفظه
+      </a>
+    </div>
+
+    <div class="note">Pinterest Video Downloader</div>
+  </main>
+
+  <script>
+    const form = document.getElementById('form');
+    const input = document.getElementById('url');
+    const button = document.getElementById('submit');
+    const statusBox = document.getElementById('status');
+    const result = document.getElementById('result');
+    const preview = document.getElementById('preview');
+    const openVideo = document.getElementById('openVideo');
+
+    let currentVideoUrl = null;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const url = input.value.trim();
+      if (!url) return;
+
+      button.disabled = true;
+      button.textContent = 'جاري تحميل الفيديو...';
+      statusBox.textContent = 'انتظر، قد يستغرق التحميل بعض الوقت.';
+      result.style.display = 'none';
+
+      if (currentVideoUrl) {
+        URL.revokeObjectURL(currentVideoUrl);
+        currentVideoUrl = null;
+      }
+
+      try {
+        const response = await fetch('/api/download', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        if (!response.ok) {
+          let message = 'فشل تحميل الفيديو.';
+          try {
+            const data = await response.json();
+            message = data.error || message;
+          } catch {}
+          throw new Error(message);
+        }
+
+        const blob = await response.blob();
+
+        if (!blob.size) {
+          throw new Error('ملف الفيديو فارغ.');
+        }
+
+        currentVideoUrl = URL.createObjectURL(blob);
+        preview.src = currentVideoUrl;
+        openVideo.href = currentVideoUrl;
+        result.style.display = 'block';
+        statusBox.textContent = 'تم تجهيز الفيديو بنجاح! اضغط على فتح الفيديو وحفظه.';
+
+      } catch (error) {
+        statusBox.textContent = error.message || 'حدث خطأ، حاول مرة أخرى.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'تحميل الفيديو';
+      }
+    });
+  </script>
 </body>
 </html>
